@@ -24,6 +24,30 @@
           "value": "判定第二个显式候选态能否给出具有指定边缘态的所有两 qutrit 密度矩阵的最优负性上界。"
         }
       },
+      "review": {
+        "boundary_cases": "Weak spectral ordering includes repeated entries, a zero smallest first eigenvalue, and equality of the two tail sums. The branch comparison between the smallest eigenvalues is strict.",
+        "correspondence": {
+          "conclusion": "For every admissible pair of spectra, the negativity of each joint density matrix with those marginals is at most the candidate negativity.",
+          "correspondence": "The Lean proposition uses the same branch and constructs its candidate from the Appendix A amplitudes and corrected diagonal weights. Both marginal equalities remain in the comparison.",
+          "definitions": "Both formulations use complex joint matrices, two normalized marginal spectra, both partial traces, and negativity after second-party partial transposition.",
+          "hypotheses": "Both spectra are descending and nonnegative, with the second tail sum at most the first and the first smallest eigenvalue strictly below the second smallest. The comparison state is positive semidefinite, has trace one, and has both marginals.",
+          "reviewer": "site-review-g743TxWWZOkzaLxM5LJgmzE4m0LaBd-CEfNYrab_B-I",
+          "scope": "This is the second candidate in the original two-qutrit conjecture. The other candidate cases, arbitrary-dimensional quasidistillability, and the general optimization question have separate source locations.",
+          "source_statement": "Section IV ends with the authors’ maximality conjecture. This target takes the second candidate and its spectral region from Eq. (28), using Eq. (24) and Appendix A."
+        },
+        "dependencies": "The target imports Mathlib and defines its predicates and operations directly. The finite-dimensional spectral theorem identifies its positive-square-root trace with the trace norm.",
+        "domains": "All four spectral parameters are real. Joint states are complex matrices with rows and columns both indexed by the product of two three-element sets.",
+        "evidence": {
+          "audit_sha256": "ca5b14209972c2b762b415bc492fd8a327a9199a14f5caab0d7d9e8c5941b7b0",
+          "owner_pull_request": 1,
+          "proposal_sha256": "6c39232c22f88ad80870805719ff50eb8d00fdc6058f459bcc02f90a348f858e"
+        },
+        "nonvacuity": "Admissible tails include two fifths and one tenth, and three tenths and three twentieths. The product of the marginals is feasible for every admissible pair.",
+        "preparer": "site-publication-9e00fd311ea54cdec7dd7e1b87d6b81d9e93cbe2",
+        "reviewer": "site-review-g743TxWWZOkzaLxM5LJgmzE4m0LaBd-CEfNYrab_B-I",
+        "source_sha256": "b401dd153eadf16b8462ee593186bc3eeed90642eff487a39cb5dfcaf45f958f",
+        "target_digest": "e18708681504184438413d09d8b9d805c7ca2769a67fbeeea488b7e654ebb72d"
+      },
       "source": {
         "authors": [
           "Giuseppe Baio",
@@ -38,7 +62,7 @@
         "revision": "9e00fd311ea54cdec7dd7e1b87d6b81d9e93cbe2",
         "sha256": "b401dd153eadf16b8462ee593186bc3eeed90642eff487a39cb5dfcaf45f958f"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "e18708681504184438413d09d8b9d805c7ca2769a67fbeeea488b7e654ebb72d"
     }
   }

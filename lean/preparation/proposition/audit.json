@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Tail sums may be equal and the spectra may have repeated entries. The branch excludes equality of the two smallest eigenvalues.",
+      "clause": "parameter-branch",
+      "conclusion": "The eight implications select the ordered spectra and the exact strict branch of the second candidate.",
+      "definitions": "Each spectral tail consists of the middle and smallest eigenvalues. Its largest entry is the complement to one.",
+      "dependencies": "The ordered normalized spectra come from Eq. (24) and the strict branch is printed immediately after Eq. (28).",
+      "hypotheses": "Both spectra are nonnegative and descending. The second tail sum is at most the first, and the first smallest eigenvalue is strictly below the second smallest eigenvalue.",
+      "nonvacuity": "The first spectral tail of two fifths and one tenth and the second of three tenths and three twentieths satisfy every condition.",
+      "quantifiers": "All four real spectral parameters are universally quantified before the joint state is chosen.",
+      "scope_and_credit": "This is the region explicitly given by the five original authors for their second candidate.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Repeated entries and a zero smallest first eigenvalue are included by the same constructor.",
+      "clause": "diagonal-marginals",
+      "conclusion": "The two diagonal matrices in the manuscript agree with Eq. (24) and the Lean marginal constructor.",
+      "definitions": "The marginal constructor places the complementary entry and the two following eigenvalues at the three diagonal positions and sets all other entries to zero.",
+      "dependencies": "The local matrix indices are the three-element finite type, shared by the diagonal constructor and both partial traces.",
+      "hypotheses": "The constructor uses the first spectral tail on side A and the second spectral tail on side B.",
+      "nonvacuity": "Each prescribed spectrum gives a positive semidefinite diagonal matrix with entries summing to one.",
+      "quantifiers": "For each parameter tuple the two marginals are fixed before the universal comparison over joint states.",
+      "scope_and_credit": "The local diagonal basis and the spectral ordering are the authors’ parametrization in Eq. (24).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The weak quadratic-form inequality includes singular states whenever the two specified marginals allow them.",
+      "clause": "density-matrix",
+      "conclusion": "The Hermitian positive semidefinite predicate and the trace constraint jointly encode the complex density matrix condition.",
+      "definitions": "The target indexes each row and column by a pair of three-element sets. Density uses Hermiticity and the quadratic form on every complex vector.",
+      "dependencies": "For a Hermitian matrix the quadratic form is real, so the real-part inequality gives the usual positivity test.",
+      "hypotheses": "The final implications require the quadratic-form predicate and then require that the matrix trace equal one.",
+      "nonvacuity": "The tensor product of the two marginal matrices is positive semidefinite, has trace one, and has the prescribed partial traces.",
+      "quantifiers": "The comparison ranges over arbitrary complex matrices on the product basis of two qutrits.",
+      "scope_and_credit": "The full feasible density class is the one considered in Sections II B and IV of the original paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The sums retain all three local indices, including positions with zero marginal eigenvalues.",
+      "clause": "partial-traces",
+      "conclusion": "The finite sums implement the displayed partial trace formulas and determine the two fixed-marginal constraints.",
+      "definitions": "The first finite sum repeats and sums the second index, and the second sum repeats and sums the first index.",
+      "dependencies": "The index order uses the first and second parts of the same product basis as the joint matrix entries.",
+      "hypotheses": "The final implications require the two outputs to equal the first and second diagonal matrix, respectively.",
+      "nonvacuity": "Tracing out either factor of the product of the marginals multiplies the remaining marginal by one.",
+      "quantifiers": "Both partial traces are calculated for the same arbitrary joint matrix, holding the remaining indices fixed.",
+      "scope_and_credit": "These two constraints determine the feasible set underlying the authors’ Eq. (36) and the Section IV comparison.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal tail sums can make the first added weight zero. A zero smallest first eigenvalue can make the twenty-two amplitude zero.",
+      "clause": "candidate-and-coefficient",
+      "conclusion": "The two added weights occupy the ten and twelve positions. The corrected first coefficient agrees with Appendix A and the required partial traces. The manuscript quotes the repeated first lambda as a printing error.",
+      "definitions": "Its three vector coordinates are square roots of the largest first entry, the middle second entry and the smallest first entry. Conjugation forms the outer product.",
+      "dependencies": "The smallest second marginal entry fixes the twelve weight. The middle first marginal entry fixes the ten weight given the twelve weight and middle second eigenvalue.",
+      "hypotheses": "The spectral ordering makes the radicands nonnegative. The tail-sum condition and strict branch inequality give nonnegative and positive added weights respectively.",
+      "nonvacuity": "The outer product and the two added projectors form a positive semidefinite matrix. The diagonal sums to one and the partial traces give the prescribed marginals.",
+      "quantifiers": "The candidate is fixed by the four spectral parameters before the comparison density matrix is quantified.",
+      "scope_and_credit": "The original authors give the support in Eq. (28) and the amplitudes and weights in the first Kraus triple of Appendix A.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero singular values are allowed and leave both the trace norm and negativity defined by the same formulas.",
+      "clause": "negativity",
+      "conclusion": "The traces of eligible roots form a singleton. Its infimum gives the trace norm. Subtracting one and dividing by two gives negativity.",
+      "definitions": "The transpose swaps only the two second-party indices. The trace norm is the trace of the positive square root of the adjoint product.",
+      "dependencies": "The trace of the square root is real by Hermiticity. Taking the infimum of its singleton trace recovers this same real value.",
+      "hypotheses": "The entries are complex and the matrix is finite dimensional, so the adjoint product has a positive square root even when singular.",
+      "nonvacuity": "The finite-dimensional spectral theorem ensures the existence and uniqueness of the positive semidefinite square root.",
+      "quantifiers": "Partial transpose, trace norm and negativity are defined on all joint matrices and applied to both states in the comparison.",
+      "scope_and_credit": "Eq. (4) and the preceding first-page paragraph specify the normalization and the second-party partial transpose.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality is allowed and is attained by comparing the feasible candidate with itself.",
+      "clause": "universal-maximality",
+      "conclusion": "The left side is the comparison state negativity and the right side is the second candidate negativity. The direction is less than or equal.",
+      "definitions": "The candidate and every comparison state are measured using the same trace-norm negativity.",
+      "dependencies": "Section IV considers the full fixed-marginal set. The Lean target uses the same set and the second candidate of Eq. (28).",
+      "hypotheses": "The implication retains positivity, unit trace and both marginal equalities in addition to all spectral conditions.",
+      "nonvacuity": "The product state and the corrected candidate give feasible joint states, and the strict spectral branch is nonempty.",
+      "quantifiers": "For every admissible parameter tuple the comparison ranges over all joint density matrices with the prescribed marginals.",
+      "scope_and_credit": "The five original authors include this candidate in their joint conjecture. Its separate spectral region fixes the scope of this target.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "6c39232c22f88ad80870805719ff50eb8d00fdc6058f459bcc02f90a348f858e",
+  "repository": "lean4human/L4H-20261211-020512-92DA-BaioFixedMarginalNegativityEq28",
+  "reviewer_operation": "site-review-g743TxWWZOkzaLxM5LJgmzE4m0LaBd-CEfNYrab_B-I",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Section I asks for maximal entanglement at fixed marginals. Section IV maximizes negativity over the full fixed-marginal state set and explicitly includes Eq. (28) in its final conjecture. The frozen statement takes that branch and preserves the full spectral domain, both prescribed marginals, every compatible density matrix, and the weak universal comparison. Eq. (28) and the first Kraus triple in Appendix A give the rank-one term and both diagonal corrections. The printed first weight repeats the first lambda. The two marginal constraints fix the coefficient given in Appendix A. The Lean positivity and partial traces give the usual density class. The second-party transpose and positive-square-root trace match Eq. (4). The numerical analysis concerns the full conjecture, while the extremality and quasidistillability results concern separate properties.",
+  "source_digest": "b401dd153eadf16b8462ee593186bc3eeed90642eff487a39cb5dfcaf45f958f",
+  "target_id": "proposition"
+}
