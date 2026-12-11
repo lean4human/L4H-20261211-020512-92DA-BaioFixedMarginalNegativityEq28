@@ -1,0 +1,115 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Take arbitrary real parameters satisfying\n$$\n\\begin{gathered}\n0\\le \\lambda_2\\le \\lambda_1\\le 1-\\lambda_1-\\lambda_2,\\qquad\n0\\le \\mu_2\\le \\mu_1\\le 1-\\mu_1-\\mu_2,\\\\\n\\mu_1+\\mu_2\\le \\lambda_1+\\lambda_2,\\qquad \\lambda_2<\\mu_2 .\n\\end{gathered}\n$$",
+      "id": "parameter-branch",
+      "lean_fragment": "  ∀ (l₁ l₂ m₁ m₂ : ℝ),\n    0 ≤ l₂ → l₂ ≤ l₁ → l₁ ≤ 1 - l₁ - l₂ →\n    0 ≤ m₂ → m₂ ≤ m₁ → m₁ ≤ 1 - m₁ - m₂ →\n    m₁ + m₂ ≤ l₁ + l₂ → l₂ < m₂ →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The prescribed marginal matrices are\n$$\n\\rho_A=\\operatorname{diag}(1-\\lambda_1-\\lambda_2,\\lambda_1,\\lambda_2),\\qquad\n\\rho_B=\\operatorname{diag}(1-\\mu_1-\\mu_2,\\mu_1,\\mu_2).\n$$",
+      "id": "diagonal-marginals",
+      "lean_fragment": "  let marginal : ℝ → ℝ → Matrix (Fin 3) (Fin 3) ℂ := fun a b i j =>\n    if i = j then\n      if i = 0 then ((1 - a - b : ℝ) : ℂ) else if i = 1 then (a : ℂ) else (b : ℂ)\n    else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The comparison ranges over all complex Hermitian positive semidefinite matrices $R$ of trace one on $\\mathbb C^3\\otimes\\mathbb C^3$ such that $\\operatorname{Tr}_B R=\\rho_A$ and $\\operatorname{Tr}_A R=\\rho_B$. In the product basis, the two partial traces are",
+      "id": "density-matrix",
+      "lean_fragment": "  let QutritPair := Fin 3 × Fin 3\n  let JointMatrix := Matrix QutritPair QutritPair ℂ\n  let positiveSemidefinite : JointMatrix → Prop := fun X =>\n    Matrix.conjTranspose X = X ∧\n      ∀ v : QutritPair → ℂ,\n        0 ≤ Complex.re (Finset.sum Finset.univ (fun p : QutritPair =>\n          Finset.sum Finset.univ (fun q : QutritPair => star (v p) * X p q * v q)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The comparison ranges over all complex Hermitian positive semidefinite matrices $R$ of trace one on $\\mathbb C^3\\otimes\\mathbb C^3$ such that $\\operatorname{Tr}_B R=\\rho_A$ and $\\operatorname{Tr}_A R=\\rho_B$. In the product basis, the two partial traces are\n$$\n(\\operatorname{Tr}_B R)_{ik}=\\sum_{j=0}^2 R_{(i,j),(k,j)},\\qquad\n(\\operatorname{Tr}_A R)_{jl}=\\sum_{i=0}^2 R_{(i,j),(i,l)}.\n$$",
+      "id": "partial-traces",
+      "lean_fragment": "  let traceOutB : JointMatrix → Matrix (Fin 3) (Fin 3) ℂ := fun X i k =>\n    Finset.sum Finset.univ (fun j : Fin 3 => X (i, j) (k, j))\n  let traceOutA : JointMatrix → Matrix (Fin 3) (Fin 3) ℂ := fun X j l =>\n    Finset.sum Finset.univ (fun i : Fin 3 => X (i, j) (i, l))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each ordered pair of qutrit marginals in the branch described below, let the candidate from Eq. (28) be\n$$\n\\begin{aligned}\n\\lvert\\phi\\rangle&=\\sqrt{1-\\lambda_1-\\lambda_2}\\,\\lvert00\\rangle\n  +\\sqrt{\\mu_1}\\,\\lvert11\\rangle+\\sqrt{\\lambda_2}\\,\\lvert22\\rangle,\\\\\n\\sigma&=\\lvert\\phi\\rangle\\langle\\phi\\rvert\n  +(\\lambda_1+\\lambda_2-\\mu_1-\\mu_2)\\lvert10\\rangle\\langle10\\rvert\n  +(\\mu_2-\\lambda_2)\\lvert12\\rangle\\langle12\\rvert .\n\\end{aligned}\n$$\n\nHere $\\lvert ij\\rangle=\\lvert i\\rangle\\otimes\\lvert j\\rangle$ denotes the product basis, with $i,j\\in\\{0,1,2\\}$. The coefficient of the first diagonal term added to the outer product is the one given by the Kraus operators in Appendix A and forced by the two prescribed marginals. In Eq. (28), the printed expression for $p_{10}$ repeats the first lambda parameter, giving $\\lambda_1+\\lambda_1-(\\mu_1+\\mu_2)$.",
+      "id": "candidate-and-coefficient",
+      "lean_fragment": "    let phi : QutritPair → ℂ := fun p =>\n      if p = (0, 0) then (Real.sqrt (1 - l₁ - l₂) : ℂ)\n      else if p = (1, 1) then (Real.sqrt m₁ : ℂ)\n      else if p = (2, 2) then (Real.sqrt l₂ : ℂ)\n      else 0\n    let sigma : JointMatrix := fun p q =>\n      phi p * star (phi q) +\n        (if p = (1, 0) ∧ q = (1, 0) then ((l₁ + l₂ - (m₁ + m₂) : ℝ) : ℂ) else 0) +\n        (if p = (1, 2) ∧ q = (1, 2) then ((m₂ - l₂ : ℝ) : ℂ) else 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "With the partial transpose on the second qutrit and the positive semidefinite square root in the trace norm, define negativity by\n$$\n\\mathcal N(R)=\\frac{\\lVert R^{\\Gamma_B}\\rVert_1-1}{2},\\qquad\n (R^{\\Gamma_B})_{(i,j),(k,l)}=R_{(i,l),(k,j)},\\qquad\n \\lVert X\\rVert_1=\\operatorname{Tr}\\sqrt{X^\\dagger X}.\n$$",
+      "id": "negativity",
+      "lean_fragment": "  let partialTransposeB : JointMatrix → JointMatrix := fun X p q =>\n    X (p.1, q.2) (q.1, p.2)\n  let traceNorm : JointMatrix → ℝ := fun X =>\n    sInf {r : ℝ | ∃ S : JointMatrix,\n      positiveSemidefinite S ∧ S * S = Matrix.conjTranspose X * X ∧\n        r = Complex.re (Matrix.trace S)}\n  let negativity : JointMatrix → ℝ := fun X => (traceNorm (partialTransposeB X) - 1) / 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does\n$$\n\\mathcal N(R)\\le \\mathcal N(\\sigma)\n$$\nhold for every joint density matrix $R$ with the two prescribed marginals, for all parameters in this branch?",
+      "id": "universal-maximality",
+      "lean_fragment": "    ∀ R : JointMatrix, positiveSemidefinite R → Matrix.trace R = 1 →\n      traceOutB R = marginal l₁ l₂ → traceOutA R = marginal m₁ m₂ →\n      negativity R ≤ negativity sigma",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-9e00fd311ea54cdec7dd7e1b87d6b81d9e93cbe2",
+  "reading": {
+    "en": {
+      "contribution": "The Lean statement specifies both partial traces, the second-party partial transpose, and the trace norm from the positive matrix square root. It formulates the universal comparison for the second branch using the diagonal weight determined by Appendix A and the prescribed marginals.",
+      "credit": "Giuseppe Baio, Dariusz Chruściński, Paweł Horodecki, Antonino Messina, and Gniewomir Sarbicki proposed the fixed-marginal maximizing candidates in their 2019 paper. Equation 28 and Appendix A give the second candidate and its corrected diagonal weight.",
+      "motivation": "The authors ask whether their second explicit candidate attains the largest negativity over all two-qutrit density matrices with the prescribed marginals. The question asks whether this candidate gives a sharp bound for each admissible pair of local spectra.",
+      "statement": "For each ordered pair of qutrit marginals in the branch described below, let the candidate from Eq. (28) be\n$$\n\\begin{aligned}\n\\lvert\\phi\\rangle&=\\sqrt{1-\\lambda_1-\\lambda_2}\\,\\lvert00\\rangle\n  +\\sqrt{\\mu_1}\\,\\lvert11\\rangle+\\sqrt{\\lambda_2}\\,\\lvert22\\rangle,\\\\\n\\sigma&=\\lvert\\phi\\rangle\\langle\\phi\\rvert\n  +(\\lambda_1+\\lambda_2-\\mu_1-\\mu_2)\\lvert10\\rangle\\langle10\\rvert\n  +(\\mu_2-\\lambda_2)\\lvert12\\rangle\\langle12\\rvert .\n\\end{aligned}\n$$\n\nHere $\\lvert ij\\rangle=\\lvert i\\rangle\\otimes\\lvert j\\rangle$ denotes the product basis, with $i,j\\in\\{0,1,2\\}$. The coefficient of the first diagonal term added to the outer product is the one given by the Kraus operators in Appendix A and forced by the two prescribed marginals. In Eq. (28), the printed expression for $p_{10}$ repeats the first lambda parameter, giving $\\lambda_1+\\lambda_1-(\\mu_1+\\mu_2)$.\n\nWith the partial transpose on the second qutrit and the positive semidefinite square root in the trace norm, define negativity by\n$$\n\\mathcal N(R)=\\frac{\\lVert R^{\\Gamma_B}\\rVert_1-1}{2},\\qquad\n (R^{\\Gamma_B})_{(i,j),(k,l)}=R_{(i,l),(k,j)},\\qquad\n \\lVert X\\rVert_1=\\operatorname{Tr}\\sqrt{X^\\dagger X}.\n$$\n\nDoes\n$$\n\\mathcal N(R)\\le \\mathcal N(\\sigma)\n$$\nhold for every joint density matrix $R$ with the two prescribed marginals, for all parameters in this branch?",
+      "title": "Baio et al.’s fixed-marginal negativity conjecture for two qutrits, Eq. (28)"
+    },
+    "zh": {
+      "contribution": "Lean 陈述写出两个偏迹、第二方的偏转置和取半正定平方根的迹范数，并量化该分支中所有符合条件的参数及联合密度矩阵。首个对角补重由附录 A 和两个规定的边缘态确定。",
+      "credit": "Giuseppe Baio、Dariusz Chruściński、Paweł Horodecki、Antonino Messina 和 Gniewomir Sarbicki 在二〇一九年的论文中提出固定边缘态的最大负性猜想。原文式（28）和附录 A 给出了第二候选态及其修正后的对角补重。",
+      "motivation": "原作者问第二个显式候选态能否在具有指定两个边缘态的所有两 qutrit 密度矩阵中达到最大负性。这个子问要求对该分支内的每组局部谱给出可达到的负性上界。",
+      "statement": "对下述分支中的每一对按谱降序排列的 qutrit 边缘态，取式（28）的候选态\n$$\n\\begin{aligned}\n\\lvert\\phi\\rangle&=\\sqrt{1-\\lambda_1-\\lambda_2}\\,\\lvert00\\rangle\n  +\\sqrt{\\mu_1}\\,\\lvert11\\rangle+\\sqrt{\\lambda_2}\\,\\lvert22\\rangle,\\\\\n\\sigma&=\\lvert\\phi\\rangle\\langle\\phi\\rvert\n  +(\\lambda_1+\\lambda_2-\\mu_1-\\mu_2)\\lvert10\\rangle\\langle10\\rvert\n  +(\\mu_2-\\lambda_2)\\lvert12\\rangle\\langle12\\rvert .\n\\end{aligned}\n$$\n\n这里 $\\lvert ij\\rangle=\\lvert i\\rangle\\otimes\\lvert j\\rangle$ 为乘积基向量，$i,j\\in\\{0,1,2\\}$。秩一外积之后的第一个对角补项系数取自附录 A 的 Kraus 算子，也由指定的两个边缘态唯一确定。正文式（28）把 $p_{10}$ 印成了重复首个 lambda 参数的 $\\lambda_1+\\lambda_1-(\\mu_1+\\mu_2)$。\n\n对第二个 qutrit 作偏转置，并在迹范数定义中取半正定平方根。负性定义为\n$$\n\\mathcal N(R)=\\frac{\\lVert R^{\\Gamma_B}\\rVert_1-1}{2},\\qquad\n (R^{\\Gamma_B})_{(i,j),(k,l)}=R_{(i,l),(k,j)},\\qquad\n \\lVert X\\rVert_1=\\operatorname{Tr}\\sqrt{X^\\dagger X}.\n$$\n\n对本分支中的所有参数及具有指定两个边缘态的每个联合密度矩阵 $R$，是否都有\n$$\n\\mathcal N(R)\\le \\mathcal N(\\sigma)\n$$\n？",
+      "title": "Baio 等人的两 qutrit 固定边缘态负性猜想（式（28）分支）"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-020512-92DA-BaioFixedMarginalNegativityEq28",
+  "review_scope": {
+    "boundary_cases": "Weak spectral ordering includes repeated entries, a zero smallest first eigenvalue, and equality of the two tail sums. The branch comparison between the smallest eigenvalues is strict.",
+    "correspondence": {
+      "conclusion": "For every admissible pair of spectra, the negativity of each joint density matrix with those marginals is at most the candidate negativity.",
+      "correspondence": "The Lean proposition uses the same branch and constructs its candidate from the Appendix A amplitudes and corrected diagonal weights. Both marginal equalities remain in the comparison.",
+      "definitions": "Both formulations use complex joint matrices, two normalized marginal spectra, both partial traces, and negativity after second-party partial transposition.",
+      "hypotheses": "Both spectra are descending and nonnegative, with the second tail sum at most the first and the first smallest eigenvalue strictly below the second smallest. The comparison state is positive semidefinite, has trace one, and has both marginals.",
+      "reviewer": "site-review-g743TxWWZOkzaLxM5LJgmzE4m0LaBd-CEfNYrab_B-I",
+      "scope": "This is the second candidate in the original two-qutrit conjecture. The other candidate cases, arbitrary-dimensional quasidistillability, and the general optimization question have separate source locations.",
+      "source_statement": "Section IV ends with the authors’ maximality conjecture. This target takes the second candidate and its spectral region from Eq. (28), using Eq. (24) and Appendix A."
+    },
+    "dependencies": "The target imports Mathlib and defines its predicates and operations directly. The finite-dimensional spectral theorem identifies its positive-square-root trace with the trace norm.",
+    "domains": "All four spectral parameters are real. Joint states are complex matrices with rows and columns both indexed by the product of two three-element sets.",
+    "nonvacuity": "Admissible tails include two fifths and one tenth, and three tenths and three twentieths. The product of the marginals is feasible for every admissible pair.",
+    "preparer": "site-publication-9e00fd311ea54cdec7dd7e1b87d6b81d9e93cbe2",
+    "reviewer": "site-review-g743TxWWZOkzaLxM5LJgmzE4m0LaBd-CEfNYrab_B-I",
+    "source_sha256": "b401dd153eadf16b8462ee593186bc3eeed90642eff487a39cb5dfcaf45f958f",
+    "target_digest": "e18708681504184438413d09d8b9d805c7ca2769a67fbeeea488b7e654ebb72d"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Giuseppe Baio",
+      "Dariusz Chruściński",
+      "Paweł Horodecki",
+      "Antonino Messina",
+      "Gniewomir Sarbicki"
+    ],
+    "locator": "Page 7, final paragraph of Section IV, for the conjecture. Page 4, Section III A, equations (24) and (28), and page 8, Appendix A, first set of Kraus operators for the second and third candidates, for the marginals and the candidate. Page 1, equation (4), for negativity.",
+    "path": "README.md",
+    "prior_credit": "Baio, Chruściński, Horodecki, Messina, and Sarbicki proposed the candidates and the maximizing conjecture. This statement takes its second branch and uses the coefficient specified by their Appendix A.",
+    "revision": "9e00fd311ea54cdec7dd7e1b87d6b81d9e93cbe2",
+    "sha256": "b401dd153eadf16b8462ee593186bc3eeed90642eff487a39cb5dfcaf45f958f"
+  },
+  "source_digest": "b401dd153eadf16b8462ee593186bc3eeed90642eff487a39cb5dfcaf45f958f",
+  "sources": {
+    "README.md": {
+      "sha256": "b401dd153eadf16b8462ee593186bc3eeed90642eff487a39cb5dfcaf45f958f"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let QutritPair := Fin 3 × Fin 3\n  let JointMatrix := Matrix QutritPair QutritPair ℂ\n  let positiveSemidefinite : JointMatrix → Prop := fun X =>\n    Matrix.conjTranspose X = X ∧\n      ∀ v : QutritPair → ℂ,\n        0 ≤ Complex.re (Finset.sum Finset.univ (fun p : QutritPair =>\n          Finset.sum Finset.univ (fun q : QutritPair => star (v p) * X p q * v q)))\n  let marginal : ℝ → ℝ → Matrix (Fin 3) (Fin 3) ℂ := fun a b i j =>\n    if i = j then\n      if i = 0 then ((1 - a - b : ℝ) : ℂ) else if i = 1 then (a : ℂ) else (b : ℂ)\n    else 0\n  let traceOutB : JointMatrix → Matrix (Fin 3) (Fin 3) ℂ := fun X i k =>\n    Finset.sum Finset.univ (fun j : Fin 3 => X (i, j) (k, j))\n  let traceOutA : JointMatrix → Matrix (Fin 3) (Fin 3) ℂ := fun X j l =>\n    Finset.sum Finset.univ (fun i : Fin 3 => X (i, j) (i, l))\n  let partialTransposeB : JointMatrix → JointMatrix := fun X p q =>\n    X (p.1, q.2) (q.1, p.2)\n  let traceNorm : JointMatrix → ℝ := fun X =>\n    sInf {r : ℝ | ∃ S : JointMatrix,\n      positiveSemidefinite S ∧ S * S = Matrix.conjTranspose X * X ∧\n        r = Complex.re (Matrix.trace S)}\n  let negativity : JointMatrix → ℝ := fun X => (traceNorm (partialTransposeB X) - 1) / 2\n  ∀ (l₁ l₂ m₁ m₂ : ℝ),\n    0 ≤ l₂ → l₂ ≤ l₁ → l₁ ≤ 1 - l₁ - l₂ →\n    0 ≤ m₂ → m₂ ≤ m₁ → m₁ ≤ 1 - m₁ - m₂ →\n    m₁ + m₂ ≤ l₁ + l₂ → l₂ < m₂ →\n    let phi : QutritPair → ℂ := fun p =>\n      if p = (0, 0) then (Real.sqrt (1 - l₁ - l₂) : ℂ)\n      else if p = (1, 1) then (Real.sqrt m₁ : ℂ)\n      else if p = (2, 2) then (Real.sqrt l₂ : ℂ)\n      else 0\n    let sigma : JointMatrix := fun p q =>\n      phi p * star (phi q) +\n        (if p = (1, 0) ∧ q = (1, 0) then ((l₁ + l₂ - (m₁ + m₂) : ℝ) : ℂ) else 0) +\n        (if p = (1, 2) ∧ q = (1, 2) then ((m₂ - l₂ : ℝ) : ℂ) else 0)\n    ∀ R : JointMatrix, positiveSemidefinite R → Matrix.trace R = 1 →\n      traceOutB R = marginal l₁ l₂ → traceOutA R = marginal m₁ m₂ →\n      negativity R ≤ negativity sigma\n",
+    "state": "preparing",
+    "target_digest": "e18708681504184438413d09d8b9d805c7ca2769a67fbeeea488b7e654ebb72d"
+  },
+  "target_id": "proposition"
+}
