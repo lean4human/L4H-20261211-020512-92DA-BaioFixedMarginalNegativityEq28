@@ -1,27 +1,72 @@
 """Verify a merged books PR, its deployment and optional installed template release."""
 import argparse
 import base64
+from collections import Counter
 from difflib import SequenceMatcher
 import hashlib
+from html.entities import html5
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tomllib
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlsplit
 
 TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOLS))
-from tbook.mdscan import Div, Text, parse_blocks
+from tbook import pandoc
+from tbook.mdscan import Div, Text, parse_blocks, refdef, scan_blocks
 from tbook.model import FORMAL
 
 
 FROZEN_LOCK = "trureturing.lock.json"
+NAMED_ENTITY = re.compile(r"&([A-Za-z][A-Za-z0-9]*;)")
+INLINE_HEADING_SYNTAX = re.compile(r"[\\`*_~\[\]<>^{}$]|&#")
+GITHUB_REPOSITORY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*/(?:\.github|[A-Za-z0-9][A-Za-z0-9_.-]*)")
 
 
 def gh_json(endpoint):
     return json.loads(subprocess.check_output(["gh", "api", endpoint]))
+
+
+def valid_check_names(names):
+    return isinstance(names, list) and all(
+        isinstance(name, str) and name.strip() and
+        not any(ord(char) < 32 or 127 <= ord(char) < 160 for char in name)
+        for name in names
+    )
+
+
+def acceptance_binding():
+    policy_path = Path(".chrono-harness/pr-policy.json")
+    policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    origin = subprocess.check_output(["git", "remote", "get-url", "origin"], text=True).strip()
+    if "://" not in origin:
+        authority, separator, path = origin.partition(":")
+        origin = f"ssh://{authority}/{path}" if separator else ""
+    url = urlsplit(origin)
+    repo = url.path.rstrip("/").removesuffix(".git").lstrip("/")
+    if (url.scheme not in {"http", "https", "git", "ssh"} or
+            (url.hostname != "github.com" and (url.scheme, url.hostname) != ("ssh", "ssh.github.com")) or
+            url.query or url.fragment or not GITHUB_REPOSITORY.fullmatch(repo)):
+        raise ValueError("cannot resolve the GitHub repository from the origin remote")
+    repository = gh_json(f"repos/{repo}")
+    if repository["full_name"].lower() != repo.lower():
+        raise ValueError("GitHub repository no longer matches the origin remote")
+    repo, branch = repository["full_name"], repository["default_branch"]
+    checks = policy["required_checks"]
+    scoped = policy.get("additional_required_checks_by_repository", {})
+    if not valid_check_names(checks) or not isinstance(scoped, dict):
+        raise ValueError(f"{policy_path}: invalid required checks")
+    names = set()
+    for name, additional in scoped.items():
+        if not GITHUB_REPOSITORY.fullmatch(name) or name.lower() in names or not valid_check_names(additional):
+            raise ValueError(f"{policy_path}: invalid checks for {name}")
+        names.add(name.lower())
+        if name.lower() == repo.lower():
+            checks = checks + additional
+    return repo, branch, checks
 
 
 def judge(operation, evidence):
@@ -135,6 +180,16 @@ def covers_lean_citations(before, landed, deployed):
     return True
 
 
+def _simple_reference_definition(line):
+    """Recognize a complete, title-free CommonMark definition using the manuscript scanner."""
+    definition = refdef(line)
+    if definition is None or definition["rest"].strip():
+        return False
+    # The manuscript matcher also permits unfinished titles and approximate destinations.
+    return (re.fullmatch(r" {0,3}\[[A-Za-z0-9_-]{1,999}\]:[ \t]*", definition["lead"]) is not None
+            and re.fullmatch(r"[^<>()\\\s\x00-\x1f\x7f]+", definition["url"]) is not None)
+
+
 def covers_prose_edits(before, landed, deployed):
     """Check exact one-line prose paragraphs between unchanged, unique context paragraphs.
 
@@ -143,28 +198,87 @@ def covers_prose_edits(before, landed, deployed):
     same heading. Other edit shapes still require exact files or citation coverage.
     """
     def prose_context(text, lines):
-        # Raw HTML blocks are outside the manuscript scanner's paragraph model.
-        if any(re.match(r"^\s*<(?:/?[A-Za-z]|[!?])", line) for line in lines):
+        # The publisher reads with universal newlines. Keep the Git source lines
+        # for identities and comparisons, even when analyzing CRLF Markdown.
+        source = text.replace("\r\n", "\n")
+        if "\r" in source:
             return {}
+        chapter = source.split("\n")
+        # Raw HTML blocks are outside the manuscript scanner's paragraph model.
+        if any(re.match(r"^\s*<(?:/?[A-Za-z]|[!?])", line) for line in chapter):
+            return {}
+        scan = scan_blocks(chapter)
         contexts = {}
         headings = {}
-        for node in parse_blocks(text):
+        occurrences = Counter()
+
+        def enter_heading(level, title, attrs, source_lines):
+            # Pages uses mdBook 0.5.4 (pulldown-cmark 0.13.4), which decodes semicolon-terminated
+            # named entities in heading text. Unmodelled inline syntax or attributes
+            # could alias another heading, so leave those files to the exact check.
+            if attrs is not None or INLINE_HEADING_SYNTAX.search(title):
+                return False
+            # Smart punctuation turns every literal run of 2+ hyphens into en/em
+            # dashes, all discarded by the mdBook slug filter. A single hyphen
+            # survives. Quotes and ellipses are discarded even in ASCII form.
+            # Normalize the source runs before decoding literal entity text.
+            shown = re.sub(r"-{2,}", "—", title)
+            shown = NAMED_ENTITY.sub(lambda m: html5.get(m[1], m[0]), shown)
+            if INLINE_HEADING_SYNTAX.search(shown):
+                return False
+            for key in tuple(headings):
+                if key >= level:
+                    del headings[key]
+            # Count equivalent headings before comparing the exact Git lines.
+            slug = next(iter(pandoc.heading_slugs(shown)), "")
+            headings[level] = (slug, source_lines if slug else None)
+            occurrences[tuple(key for key, _ in headings.values())] += 1
+            return True
+
+        for node in parse_blocks(scan):
             if not isinstance(node, Text):
                 continue
             for i, (line, carry, cont) in enumerate(zip(node.lines, node.carry, node.cont),
                                                     node.start - 1):
-                if carry != (False, False) or cont:
+                if carry != (False, False) or cont or scan.contained[i]:
                     continue
-                heading = re.match(r"^(#{1,6}) +(.+)$", line)
+                heading = pandoc.parse_heading(line)
                 if heading:
-                    level = len(heading[1])
-                    headings = {k: v for k, v in headings.items() if k < level}
-                    headings[level] = line
+                    if not enter_heading(*heading, (lines[i],)):
+                        return {}
+                    continue
+                start = scan.setext.get(i)
+                if start is not None:
+                    if chapter[start].lstrip().startswith("["):
+                        # pulldown-cmark consumes leading link definitions before
+                        # looking for a Setext paragraph. With only definitions
+                        # before three or more hyphens, it emits a thematic break.
+                        if line.lstrip().startswith("---") and all(
+                            _simple_reference_definition(part) for part in chapter[start:i]
+                        ):
+                            continue
+                        # Keep the exact file requirement for unresolved definition syntax.
+                        return {}
+                    level = 1 if line.lstrip().startswith("=") else 2
+                    title = " ".join(part.strip() for part in chapter[start:i])
+                    # Multiline titles can make a path ambiguous, but cannot prove coverage.
+                    simple = (start == i - 1 and start >= node.start - 1
+                              and not pandoc.NOT_PARAGRAPH_RE.match(chapter[start])
+                              and scan.carry[start] == (False, False))
+                    if not enter_heading(level, title, None, tuple(lines[start:i + 1]) if simple else None):
+                        return {}
+                    continue
                 if (line and line[0].isalpha() and "<!--" not in line
                         and i > 0 and i + 1 < len(lines)
                         and not lines[i - 1].strip() and not lines[i + 1].strip()):
                     contexts[i] = tuple(headings.values())
-        return contexts
+        result = {}
+        for i, context in contexts.items():
+            slugs = tuple(slug for slug, _ in context)
+            identity = tuple(raw for _, raw in context)
+            if None not in identity and all(occurrences[slugs[:n]] == 1 for n in range(1, len(slugs) + 1)):
+                result[i] = identity
+        return result
 
     old, accepted, live = (text.split("\n") for text in (before, landed, deployed))
     old_context, accepted_context, live_context = (
@@ -330,8 +444,7 @@ def main():
     parser.add_argument("--release", help="also verify the release installed at the merged PR")
     parser.add_argument("--pages-sha", help="a deployed mainline descendant covering a queued Pages run")
     args = parser.parse_args()
-    host = json.loads(Path(".chrono-harness/pr.json").read_text())
-    repo, branch = host["repository"], host["base"]
+    repo, branch, checks = acceptance_binding()
     if args.landed:
         if args.release or args.pages_sha:
             parser.error("--release and --pages-sha require --pr")
@@ -342,7 +455,7 @@ def main():
         raise ValueError(f"PR #{args.pr} has not landed on {repo}/{branch}")
     sha = pr["merge_commit_sha"]
     result = {"pr": pr["html_url"], "head": pr["head"]["sha"], "landed": sha}
-    if "check" in host["required_checks"]:
+    if "check" in checks:
         result["file_checks"] = verify_run(repo, branch, sha, "file-checks.yml", "check", "Require native result and assigned shard jobs")
     if repo == "the-omega-institute/lean4human-prover-template":
         result["setup"] = verify_run(repo, branch, sha, "file-checks.yml",
