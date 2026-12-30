@@ -1,0 +1,210 @@
+% Mathesis LaTeX template for research papers and short notes.
+% Shared typography: A4, 11pt, one column, 1in margins, Latin Modern,
+% and a common counter for mathematical environments.
+% Replace the upper-case placeholders and adapt the sections to the argument.
+% There is no required page count, section count or coverage table.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{xurl}
+\hypersetup{pdftitle={A counterexample to the second fixed-marginal negativity candidate},pdfauthor={Zijing Xu; The Omega Institute},pdfsubject={Two-qutrit states and entanglement negativity; CC BY 4.0}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% The title states the result and the question it answers.
+\title{A counterexample to the second fixed-marginal negativity candidate}
+\author{Zijing Xu
+\and The Omega Institute\\\small A project of ChronoAI Pte. Ltd., Singapore}
+\date{30 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Baio, Chru\'sci\'nski, Horodecki, Messina and Sarbicki conjectured that
+their proposed states maximize entanglement negativity at fixed two-qutrit
+marginals. For the second candidate, specified in Eq.~(28) and Appendix~A of
+their paper, we give a rank-two counterexample with marginal diagonals
+$(1/2,1/2,0)$ and $(16/25,9/50,9/50)$. A rank-two projection bounds its
+negativity below by $32/125$. A positive decomposition bounds the
+candidate's negativity above by $13/54$. Both bounds and the exact
+counterexample were verified in Lean.
+\end{abstract}
+
+\section{Introduction}
+
+For a density matrix $X$ on $\mathbb C^3\otimes\mathbb C^3$, write
+$X^\Gamma$ for its partial transpose on the second factor. The negativity is
+$\mathcal N(X)=(\lVert X^\Gamma\rVert_1-1)/2$, where
+$\lVert Y\rVert_1=\operatorname{Tr}((Y^\dagger Y)^{1/2})$
+\cite[Eq.~(4)]{baio}. Baio et al. find candidates within a restricted
+matrix family and conjecture that they also achieve maximum negativity
+among all states with the prescribed marginals
+\cite[Sec.~III A, Eqs.~(22)--(29), and the final paragraph of Sec.~IV]{baio}.
+An October 2026 counterexample addresses their first candidate,
+Eq.~(27), with $\lambda_2>\mu_2$ \cite{first}. The question here is
+whether Eq.~(28) is optimal in the branch $\lambda_2<\mu_2$.
+
+We write $e_{ij}$ for the computational product basis and
+$[z]=zz^\dagger$ for a rank-one positive matrix, with no normalization
+implicit in $[z]$. The ordered marginal diagonals are
+$(1-\lambda_1-\lambda_2,\lambda_1,\lambda_2)$ and
+$(1-\mu_1-\mu_2,\mu_1,\mu_2)$, with
+$\lambda_1+\lambda_2\geq\mu_1+\mu_2$. In the branch
+$\lambda_2<\mu_2$, the second candidate specified by Eq.~(28) and
+Appendix~A is
+\[
+ \sigma=[\phi]+p_{10}[e_{10}]+p_{12}[e_{12}],\qquad
+ \phi=\sqrt{1-\lambda_1-\lambda_2}\,e_{00}
+       +\sqrt{\mu_1}\,e_{11}+\sqrt{\lambda_2}\,e_{22},
+\]
+where $p_{10}=\lambda_1+\lambda_2-\mu_1-\mu_2$ and
+$p_{12}=\mu_2-\lambda_2$. The two fixed marginals force this value of
+$p_{10}$, which also follows from the first Kraus triple on page~8
+of the fixed preprint. Equation~(28) itself repeats $\lambda_1$
+in its printed formula for $p_{10}$.
+
+\section{Main result}
+
+\begin{theorem}\label{thm:main}
+In the branch of Eq.~(28), the candidate $\sigma$ need not maximize
+negativity. At $(\lambda_1,\lambda_2,\mu_1,\mu_2)
+=(1/2,0,9/50,9/50)$, there is a rank-two density matrix $\rho$ with the
+prescribed marginals and
+\[
+  \mathcal N(\rho)\geq\frac{32}{125}>
+  \frac{13}{54}\geq \mathcal N(\sigma).
+\]
+\end{theorem}
+
+\begin{proof}
+The parameters satisfy both marginal orderings,
+$\mu_1+\mu_2=9/25\leq 1/2=\lambda_1+\lambda_2$ and
+$\lambda_2<\mu_2$. Use
+\[
+ v=3e_{01}+4e_{10},\qquad w=4e_{00}+3e_{12},\qquad
+ \rho=\frac{[v]+[w]}{50}.
+\]
+The vectors are nonzero, orthogonal and each has squared norm $25$,
+so $\rho$ is positive, has rank two, and has trace one. The off-diagonal
+entries inside each dyad vanish under both partial traces because the
+two product vectors differ on both tensor factors. Summing diagonal
+entries gives the first marginal $(25,25,0)/50$ and the second
+$(32,9,9)/50$. Substitution in the candidate formula gives
+\[
+ \sigma=\frac{[5e_{00}+3e_{11}]+7[e_{10}]+9[e_{12}]}{50},
+\]
+which is also positive with trace one and the same two marginals.
+
+For a Hermitian trace-one matrix $Y$, let $Y_+$ and $Y_-$ be its
+positive and negative parts, so $Y=Y_+-Y_-$. Then
+$(\lVert Y\rVert_1-1)/2=\operatorname{Tr}Y_-$. If $0\leq K\leq I$,
+positivity under the trace gives
+\[
+ -\operatorname{Tr}(KY)
+ =\operatorname{Tr}(KY_-)-\operatorname{Tr}(KY_+)
+ \leq\operatorname{Tr}Y_- .
+\]
+If $Y=P-M$ for $P,M\geq0$, applying the same reasoning to the
+negative spectral projection of $Y$ gives
+$\operatorname{Tr}Y_-\leq\operatorname{Tr}M$.
+
+For $Y=\rho^\Gamma$, take
+\[
+  a=2e_{11}-e_{00},\qquad b=2e_{02}-e_{10},\qquad
+  K=\frac{[a]+[b]}{5}.
+\]
+The two vectors are orthogonal and each has squared norm $5$, so $K$ is
+an orthogonal projection. The partial transpose turns the two
+off-diagonal pairs in $\rho$ into pairs on
+$(e_{00},e_{11})$ and $(e_{10},e_{02})$. On both ordered pairs
+the block of $\rho^\Gamma$ is
+$\frac1{50}\left(\begin{smallmatrix}16&12\\12&0\end{smallmatrix}\right)$.
+The vector $(-1,2)$ has expectation $(16-48)/50=-32/50$ on each
+block. Thus $-\operatorname{Tr}(K\rho^\Gamma)=32/125$.
+
+For $Y=\sigma^\Gamma$, the off-diagonal pair lies on
+$(e_{01},e_{10})$, where its block is
+$\frac1{50}\left(\begin{smallmatrix}0&15\\15&7\end{smallmatrix}\right)$.
+The remaining nonzero entries are diagonal at $e_{00}$, $e_{11}$ and
+$e_{12}$. Take
+\[
+ \begin{aligned}
+ P&=\frac{[15e_{01}+17e_{10}]}{1350}
+      +\frac{25[e_{00}]+9[e_{11}]+9[e_{12}]}{50},\\
+ M&=\frac{[15e_{01}-10e_{10}]}{1350}.
+ \end{aligned}
+\]
+Both are positive. The difference of the two dyads gives the stated
+block, since $15(17+10)=405$ and $17^2-10^2=189$. Therefore
+$P-M=\sigma^\Gamma$, and
+$\operatorname{Tr}M=(15^2+10^2)/1350=13/54$.
+The claimed strict comparison follows from
+$32\cdot54-13\cdot125=103>0$.
+\end{proof}
+
+\section{Formal verification and contributions}
+
+The accepted Lean source proves the negation of the quantified
+proposition, including both marginal equalities and the trace norm
+defined through the positive semidefinite square root
+\cite{leanproof}. The argument uses the two rational certificates
+above and compares the candidate against the full quantified class
+of complex joint density matrices.
+
+Zijing Xu used Codex through Lean4Human for the disproof and its
+formal verification. The original proof submitted by
+\texttt{ryanhumesg} records three Codex roles (model
+\texttt{gpt-6.2-sol}). The coordinator found the witness and developed
+the rational inequalities. The proof auditor formalized the disproof,
+and the paper auditor independently reconstructed the matrix witness
+and certificates \cite{originalpr}. The Omega Institute contributed
+these mathematical and formal checks through its research workflow.
+A subsequent Codex pass (GPT-6, Lean4Human skills version 2.21.0)
+reconstructed the written proof from the accepted files, repeated
+the integer matrix calculations in Lean 4.35.0 and prepared this note.
+Lean4Human provided verification and repository infrastructure.
+Questions and corrections can be sent through the original topic's
+GitHub issue tracker.
+
+\begin{thebibliography}{9}
+\bibitem{baio}
+G.~Baio, D.~Chru\'sci\'nski, P.~Horodecki, A.~Messina, and G.~Sarbicki,
+\emph{Bounds on the entanglement of two-qutrit systems from fixed marginals},
+Phys. Rev. A \textbf{99}, 062312 (2019).
+\href{https://doi.org/10.1103/PhysRevA.99.062312}{doi:10.1103/PhysRevA.99.062312}.
+Fixed preprint \url{https://arxiv.org/pdf/1904.07650v2}.
+
+\bibitem{first}
+The Omega Institute, \emph{The fixed-marginal candidate need not maximize
+two-qutrit negativity}, trureturing blueprint, Eq.~(27) branch,
+18 October 2026.
+\href{https://github.com/the-omega-institute/trureturing/blob/83df9965243847ddede2a48e96ad8c10ab1a62f3/D5/S3/Quantum/Entanglement/FixedMarginalNegativityRefutation.lean}{Pinned Lean source}.
+
+\bibitem{leanproof}
+Lean4Human, \emph{Fixed-marginal negativity for the second candidate},
+frozen target and accepted solution at the protected merge
+\texttt{ccc4a9f794a23851ff4403d9d62c0d0ead9be045}.
+\href{https://github.com/lean4human/L4H-20261211-020512-92DA-BaioFixedMarginalNegativityEq28/blob/ccc4a9f794a23851ff4403d9d62c0d0ead9be045/lean/proofs/proposition/Solution.lean}{Pinned Lean solution}.
+
+\bibitem{originalpr}
+Lean4Human, \emph{Disprove Baio fixed-marginal negativity Eq.~(28)},
+original proof PR~2, merged 27 December 2026.
+\url{https://github.com/lean4human/L4H-20261211-020512-92DA-BaioFixedMarginalNegativityEq28/pull/2}.
+\end{thebibliography}
+
+\smallskip
+\noindent\small Copyright \copyright\ 2026 Zijing Xu and ChronoAI Pte. Ltd.
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+\end{document}
